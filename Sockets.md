@@ -2,6 +2,12 @@ Sockets are a way to speak to other programs using standard Unix file descriptor
 
 We can also use ```read()```and ```write()```, but ```send()``` and ```recv()``` offer much greater control over the data transmission.
 
+Sockets come in two primary state. An active socket is connected to a remote active socket via an open data connection. A passive socket is not connected, but rather awaits an incoming connection, which will change the state to a new active socket once a connection is established.
+
+Each port can have a single passive socket binded to it, awaiting incoming connections. And they have multiple active sockets, each corresponding to an open connection on the port. The passive socket is waiting for new messages, and when one arrives, the socket initiate a connection and let an active socket read the packet and respond back if necessary. this allows the passive socket to be free to receive new packets.
+
+When a connection is established, the sender can send a **KEEPALIVE** packet at regular intervals to keep the connection alive. 
+
 ## socket()
 
 ```socket()``` creates an endpoint for communication and returns a file descriptor that refers to that endpoit.
@@ -51,6 +57,41 @@ When a socket is created with ```socket()```, it has no address assigned to it. 
 **Return value**
 
 On success, zero is returned, on error, -1 is returned and **errno** is set to indicate the error. In **webserv** checking the value of **errno** to adjust the server behaviour is strictly **FORBIDDEN** after performing a **read** or **write** operation.
+
+## listen()
+
+Listen for connections on a socket. ```listen()``` marks the socket referred to by **sockfd** as a passive socket.
+
+```c
+#include <sys/socket.h>
+
+int listen(int sockfd, int backlog);
+```
+
+* The **sockfd** argument is a file descriptor that refers to a socket of type **SOCK_STREAM** or **SOCK_SEQPAQUET**.
+* The **backlog** argument defines the maximum length to which the queue of pending connections for **sockfd** may grow. If a connection request arrives when the queue is full, the client may receive an error with an indication of **ECONNREFUSED**. If the protocol supports retransmission, the request may be ignored so that a later reattempt at connection succeeds.
+
+### Return value
+
+On success, zero is returned. On error, -1 is returned, and **errno** is set to indicate the error.
+
+## accept()
+
+Accept a connection on a socket. the ```accept()``` function is used with connection-based socket types (**SOCK_STREAM**, **SOCK_SEQPAQUET**). It extract the first connection request from the queue of pending connections. it create a new connected socket, in active mode. The passive socket is unaffected by this call.
+
+```c
+#include <sys/socket.h>
+
+int accept(int sockfd, struct sockaddr *Nullable restrict addr, socklen_t *_Nullable restrict addrlen);
+```
+
+* The argument **sockfd** is a socket that has been create with ```socket()```, bound to a local address with ```bind()```, and is listening for connections after a ```listen()```.
+* The argument **addr** is a pointer to a **sockaddr** structure. It is filled with the address of the peer socket, when **addr** is null, nothing is filled in, in this case **addrlen** is not used ans should also be null.
+* The **addrlen** argument is a value-result argument, the caller must initialize it to contain the size of the structure in bytes pointed by addr. On return it will contain the actual size of the peer address.
+
+### Return value
+
+On success, these system calls return a file descriptor for the accepted socket (non negative integer). On error, -1 is returned, **errno** is set to indicate the error, and addrlen is left unchanged.
 
 ## send()
 
