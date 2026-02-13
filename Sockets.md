@@ -1,15 +1,36 @@
-# Sockets
-
 Sockets are a way to speak to other programs using standard Unix file descriptors. To get the file descriptor for network communication, we need to make a call to the ```socket()``` system routine. It return the socket descriptor. We communicate through it using ```send()``` and ```recv()``` socket calls. 
 
 We can also use ```read()```and ```write()```, but ```send()``` and ```recv()``` offer much greater control over the data transmission.
+
+## socket()
+
+```socket()``` creates an endpoint for communication and returns a file descriptor that refers to that endpoit.
+
+```c
+#include <sys/socket.h>
+
+ssize_t	socket(int domain, int type, int protocol);
+```
+
+Valid socket types include **SOCK_STREAM** to open a stream socket, **SOCK_DGRAM** to open a datagram socket, and **SOCK_RAW** to open a raw socket to access the IP protocol directly.
+
+* **0** and **IPPROTO_TCP** for TCP stream sockets
+* **0** and **IPPROTO_UDP** for datagram socket
+* **IPPROTO_SCTP** for SCTP stream sockets
+
+### example :
+
+```c
+	int	serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+```
+AF_INET		->	Internet protocol v4 addresses (IPV4) \
+SOCK_STREAM	->	TCP socket 
 
 ## send()
 
 Send data out over a socket. ```send()``` is used fot TCP SOCK_STREAM connected sockets. the parameter **s** is the socket, **buf** is a pointer to the data, len is the number of bytes you want to send, and flags allows to specify more information about the data is to be sent (set to 0 if it's "normal" data).
 
 ```c
-#include <sys/types.h>
 #include <sys/socket.h>
 
 ssize_t	send(int s, const void *buf, size_t len, int flags);
