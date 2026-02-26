@@ -92,8 +92,7 @@ Allowed directives inside ```location```:
 * ```allowed_methods```
 * ```autoindex```
 * ```upload_path```
-* ```cgi_extension```
-* ```cgi_path```
+* ```cgi```
 
 ## Inheritance rules
 
