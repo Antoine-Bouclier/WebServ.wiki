@@ -142,8 +142,7 @@ server {
 
     location /cgi-bin {
         allowed_methods GET POST;
-        cgi_extension .py;
-        cgi_path /usr/bin/python3;
+        cgi .py /usr/bin/python3;
     }
 }
 
