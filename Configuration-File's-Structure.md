@@ -89,6 +89,7 @@ location <path> {
 Allowed directives inside ```location```:
 
 * ```root```
+* ```index```
 * ```allowed_methods```
 * ```autoindex```
 * ```upload_path```
